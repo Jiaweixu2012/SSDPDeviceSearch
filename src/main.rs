@@ -199,8 +199,12 @@ impl SearchApp {
                     names,
                 } if scan_id == self.scan_id => {
                     self.fetching.remove(&device_id);
-                    self.store
-                        .set_names(device_id, names.friendly_name, names.model_name);
+                    self.store.set_names(
+                        device_id,
+                        names.friendly_name,
+                        names.model_name,
+                        names.serial_number,
+                    );
                 }
                 ScanEvent::Finished { scan_id, error } if scan_id == self.scan_id => {
                     self.scanning = false;
@@ -569,8 +573,16 @@ fn device_card(ui: &mut egui::Ui, device: &Device) -> Option<String> {
             }
         });
 
-        if device.friendly_name.is_some() || device.model_name.is_some() {
+        let has_name = device.friendly_name.is_some() || device.model_name.is_some();
+        let serial_number = device
+            .serial_number
+            .as_deref()
+            .map(|serial| sanitize_text(serial, 64))
+            .filter(|serial| !serial.is_empty());
+        if has_name || serial_number.is_some() {
             ui.add_space(3.0);
+        }
+        if has_name {
             ui.horizontal_wrapped(|ui| {
                 ui.label(RichText::new("名称").size(12.0).color(MUTED));
                 if let Some(name) = &device.friendly_name {
@@ -593,6 +605,19 @@ fn device_card(ui: &mut egui::Ui, device: &Device) -> Option<String> {
                         ui.label(RichText::new(model).size(13.5).color(MUTED));
                     }
                 }
+            });
+        }
+        if let Some(serial) = serial_number {
+            if has_name {
+                ui.add_space(2.0);
+            }
+            ui.horizontal_wrapped(|ui| {
+                ui.label(RichText::new("序列号").size(12.0).color(MUTED));
+                ui.add(
+                    egui::Label::new(RichText::new(serial).size(13.0).monospace().color(TEXT))
+                        .wrap()
+                        .selectable(true),
+                );
             });
         }
 

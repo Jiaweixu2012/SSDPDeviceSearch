@@ -13,6 +13,7 @@ const MAX_RESPONSE_BYTES: usize = 128 * 1024;
 pub struct DeviceNames {
     pub friendly_name: Option<String>,
     pub model_name: Option<String>,
+    pub serial_number: Option<String>,
 }
 
 /// Extract the root device's friendlyName/modelName from a UPnP device description.
@@ -20,6 +21,7 @@ pub fn parse_description(xml: &str) -> DeviceNames {
     DeviceNames {
         friendly_name: xml_tag_value(xml, "friendlyName", 80),
         model_name: xml_tag_value(xml, "modelName", 60),
+        serial_number: xml_tag_value(xml, "serialNumber", 64),
     }
 }
 
@@ -97,7 +99,8 @@ pub fn fetch_device_names(location: &str) -> Option<DeviceNames> {
 
     let text = String::from_utf8_lossy(&response);
     let names = parse_description(http_body(&text)?);
-    if names.friendly_name.is_none() && names.model_name.is_none() {
+    if names.friendly_name.is_none() && names.model_name.is_none() && names.serial_number.is_none()
+    {
         None
     } else {
         Some(names)

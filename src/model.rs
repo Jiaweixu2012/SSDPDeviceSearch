@@ -15,6 +15,7 @@ pub struct Device {
     pub cache_control: Option<String>,
     pub friendly_name: Option<String>,
     pub model_name: Option<String>,
+    pub serial_number: Option<String>,
     uuid: Option<String>,
     home_from_location: bool,
 }
@@ -133,6 +134,7 @@ impl DeviceStore {
             cache_control: response.cache_control,
             friendly_name: None,
             model_name: None,
+            serial_number: None,
         };
         let key = key_for(&uuid);
         self.index.insert(key, self.devices.len());
@@ -150,6 +152,7 @@ impl DeviceStore {
         id: u64,
         friendly_name: Option<String>,
         model_name: Option<String>,
+        serial_number: Option<String>,
     ) -> bool {
         let Some(index) = id.checked_sub(1).map(|index| index as usize) else {
             return false;
@@ -165,6 +168,9 @@ impl DeviceStore {
         }
         if model_name.is_some() {
             device.model_name = model_name;
+        }
+        if serial_number.is_some() {
+            device.serial_number = serial_number;
         }
         true
     }

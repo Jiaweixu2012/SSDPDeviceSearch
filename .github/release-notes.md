@@ -21,7 +21,7 @@ macOS 版本是 Universal 二进制（`x86_64` + `arm64`），Intel Mac 与 Appl
 ## 使用提示
 
 - 点击“搜索设备”，程序会在约 4.5 秒内收集同一局域网内所有应答 SSDP 的设备（摄像机、路由器、打印机、电视盒子等）。
-- 每张卡片显示 IP、可点击主页链接、LOCATION、USN、ST、SERVER、CACHE-CONTROL，以及读取到的名称/型号。
+- 每张卡片显示 IP、可点击主页链接、LOCATION、USN、ST、SERVER、CACHE-CONTROL，以及读取到的名称/型号和序列号。
 - 点击主页链接会用系统默认浏览器打开；可复制 IP 与链接。
 - 无结果时请确认电脑与设备在同一网段/VLAN，并确认防火墙放行 UDP 1900 与设备应答。
 

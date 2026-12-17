@@ -1,6 +1,6 @@
 [package]
 name = "ssdp-device-search"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.95"
 description = "跨平台 SSDP 局域网设备搜索小工具（Windows / macOS）"

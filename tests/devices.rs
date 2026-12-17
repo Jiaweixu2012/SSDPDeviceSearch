@@ -208,11 +208,18 @@ fn set_names_updates_only_the_target_device() {
     let mut store = DeviceStore::new();
     let a = store.upsert(ip("10.0.0.12"), resp(Some("uuid:a"), None, None));
     let b = store.upsert(ip("10.0.0.13"), resp(Some("uuid:b"), None, None));
-    assert!(store.set_names(a.id, Some("Camera A".into()), Some("IPC-1".into())));
-    assert!(!store.set_names(999, Some("Nobody".into()), None));
+    assert!(store.set_names(
+        a.id,
+        Some("Camera A".into()),
+        Some("IPC-1".into()),
+        Some("SN-A-001".into())
+    ));
+    assert!(!store.set_names(999, Some("Nobody".into()), None, None));
     assert_eq!(store.devices()[0].friendly_name.as_deref(), Some("Camera A"));
     assert_eq!(store.devices()[0].model_name.as_deref(), Some("IPC-1"));
+    assert_eq!(store.devices()[0].serial_number.as_deref(), Some("SN-A-001"));
     assert_eq!(store.devices()[1].friendly_name, None);
+    assert_eq!(store.devices()[1].serial_number, None);
     assert_eq!(store.devices()[1].id, b.id);
 }
 
