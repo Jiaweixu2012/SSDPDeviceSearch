@@ -14,11 +14,12 @@
 
 | 平台 | 获取方式 | 说明 |
 | --- | --- | --- |
-| macOS Universal | 本机 `dist/SSDP-Device-Search-macos-universal.dmg` / `.zip` / `dist/SSDP 设备搜索.app` | 本地构建的 Universal（arm64 + x86_64）产物；dmg 打开后把 app 拖入“应用程序”或任意目录 |
-| Windows x64 | GitHub Actions Artifact `ssdp-device-search-windows-x64` | 由 CI 的 `windows-latest` 自动构建的单个 exe，下载后放到任意目录双击即可 |
-| macOS Universal（CI） | GitHub Actions Artifact `ssdp-device-search-macos-universal` | CI 在 `macos-latest` 上重新打包的 zip 与 dmg |
+| Windows x64 + macOS Universal | **GitHub Releases**：<https://github.com/Jiaweixu2012/SSDPDeviceSearch/releases> | 正式发布版本，公开下载无需登录；包含 Windows exe 与 macOS dmg / zip |
+| macOS Universal（本机） | `dist/SSDP-Device-Search-macos-universal.dmg` / `.zip` / `dist/SSDP 设备搜索.app` | 本地构建的 Universal（arm64 + x86_64）产物；dmg 打开后把 app 拖入“应用程序”或任意目录 |
+| Windows x64（CI artifact） | GitHub Actions Artifact `ssdp-device-search-windows-x64` | 由 CI 的 `windows-latest` 自动构建的单个 exe；下载 artifact 需登录 GitHub |
+| macOS Universal（CI artifact） | GitHub Actions Artifact `ssdp-device-search-macos-universal` | CI 在 `macos-latest` 上重新打包的 zip 与 dmg；下载 artifact 需登录 GitHub |
 
-> `dist/` 不纳入 git（见 `.gitignore`），避免把二进制提交进公开仓库。本机（macOS）只构建 macOS 版本，**不需要在本地安装 Windows 编译器**；Windows exe 和 macOS CI 产物都由 **GitHub Actions → build → 对应运行记录 → Artifacts** 自动产出。
+> `dist/` 不纳入 git（见 `.gitignore`），避免把二进制提交进公开仓库。本机（macOS）只构建 macOS 版本，**不需要在本地安装 Windows 编译器**；Windows exe 和 macOS CI 产物都由 **GitHub Actions** 自动产出，打 `v*` 标签后自动发布到 GitHub Releases。
 
 公开仓库：<https://github.com/Jiaweixu2012/SSDPDeviceSearch>
 
@@ -133,14 +134,34 @@ cargo run --release
 
 本地（macOS）只生成并交付 macOS 产物；Windows x64 由 GitHub Actions 自动构建，不需要也不建议在本地安装 MinGW 等交叉编译器。
 
+## 发布版本（GitHub Releases）
+
+已发布版本页面：<https://github.com/Jiaweixu2012/SSDPDeviceSearch/releases>（公开下载，无需登录）。
+
+发布新版本（维护者推送版本标签）：
+
+```bash
+git tag -a v0.1.0 -m "SSDP 设备搜索 v0.1.0"
+git push origin v0.1.0
+```
+
+推送 `v*` 标签后，Actions 会重新构建两个平台，并由 `release` 任务自动创建 GitHub Release，上传：
+
+- `ssdp-device-search-windows-x64.exe`
+- `SSDP-Device-Search-macos-universal.zip`
+- `SSDP-Device-Search-macos-universal.dmg`
+
+Release 说明来自仓库中的 `.github/release-notes.md`；标题自动使用标签名（例如“SSDP 设备搜索 v0.1.0”）。
+
 ## CI 构建（GitHub Actions）
 
-工作流文件：`.github/workflows/build.yml`，触发条件为 push 到 `main`、Pull Request、或手动 `workflow_dispatch`。每次推送后自动并行构建两个平台：
+工作流文件：`.github/workflows/build.yml`，触发条件为 push 到 `main`、推送 `v*` 标签、Pull Request、或手动 `workflow_dispatch`。每次推送自动并行构建两个平台；推送 `v*` 标签时额外运行发布任务：
 
 - `windows-x64`（`windows-latest`）：`cargo test --locked` → `cargo build --release --locked` → 输出 artifact **`ssdp-device-search-windows-x64`**（含单个 `ssdp-device-search-windows-x64.exe`，MSVC 构建，无控制台窗口）。
 - `macos-universal`（`macos-latest`）：`bash scripts/build-macos.sh` → 输出 artifact **`ssdp-device-search-macos-universal`**（含 Universal zip 和 dmg）。
+- `release`（仅 `v*` 标签，`ubuntu-latest`）：等待两个构建任务成功后下载 artifacts，用 `gh release create` 创建 GitHub Release 并上传 exe、zip、dmg。
 
-在 GitHub 仓库的 **Actions** 页面进入对应运行记录，在页面底部 **Artifacts** 区域即可下载两个平台的产物（仓库公开后未登录也可查看运行记录并下载 artifact）。
+在 GitHub 仓库的 **Actions** 页面进入对应运行记录，可未登录查看运行状态；**Artifact 下载需要登录 GitHub**。正式版本请直接从 **Releases** 页面下载（公开、无需登录）。
 
 ## 实现说明
 
