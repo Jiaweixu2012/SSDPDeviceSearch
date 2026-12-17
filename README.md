@@ -12,14 +12,13 @@
 
 ## 交付产物
 
-| 平台 | 文件 | 说明 |
+| 平台 | 获取方式 | 说明 |
 | --- | --- | --- |
-| Windows x64 | `dist/ssdp-device-search-windows-x64.exe` | 单个 exe，放到任意目录双击即可 |
-| macOS Universal | `dist/SSDP-Device-Search-macos-universal.dmg` | 打开 dmg，把“SSDP 设备搜索.app”拖入“应用程序”或任意目录 |
-| macOS Universal | `dist/SSDP-Device-Search-macos-universal.zip` | 解压后得到“SSDP 设备搜索.app” |
-| macOS Universal | `dist/SSDP 设备搜索.app` | 已构建好的 app bundle（同样可拷贝到任意目录） |
+| macOS Universal | 本机 `dist/SSDP-Device-Search-macos-universal.dmg` / `.zip` / `dist/SSDP 设备搜索.app` | 本地构建的 Universal（arm64 + x86_64）产物；dmg 打开后把 app 拖入“应用程序”或任意目录 |
+| Windows x64 | GitHub Actions Artifact `ssdp-device-search-windows-x64` | 由 CI 的 `windows-latest` 自动构建的单个 exe，下载后放到任意目录双击即可 |
+| macOS Universal（CI） | GitHub Actions Artifact `ssdp-device-search-macos-universal` | CI 在 `macos-14` 上重新打包的 zip 与 dmg |
 
-> `dist/` 不纳入 git（见 `.gitignore`），避免把二进制提交进公开仓库。克隆仓库后可从 **GitHub Actions → build → 对应运行记录 → Artifacts** 下载两平台产物，或在本地按“从源码构建”生成。
+> `dist/` 不纳入 git（见 `.gitignore`），避免把二进制提交进公开仓库。本机（macOS）只构建 macOS 版本，**不需要在本地安装 Windows 编译器**；Windows exe 和 macOS CI 产物都由 **GitHub Actions → build → 对应运行记录 → Artifacts** 自动产出。
 
 公开仓库：<https://github.com/Jiaweixu2012/SSDPDeviceSearch>
 
@@ -91,9 +90,9 @@ LOCATION 缺失、非法或不是 http(s) 时，主页回退为 `http://<设备I
 - 首次构建需要访问 crates.io 下载依赖
 - 运行时不需要任何额外依赖
 
-### Windows x64 构建
+### Windows x64 构建（由 CI 自动执行）
 
-要求安装 Visual Studio Build Tools（勾选“使用 C++ 的桌面开发”），使用默认的 MSVC 工具链。项目已在 `.cargo/config.toml` 中为 `x86_64-pc-windows-msvc` 打开静态 CRT，产物不依赖 VC++ 运行库。
+本机无需安装 Windows 交叉编译工具链；下面的步骤已写入 GitHub Actions 的 `windows-x64` 任务并自动执行，也可以在有 Windows 开发机的环境中手动复现。要求安装 Visual Studio Build Tools（勾选“使用 C++ 的桌面开发”），使用默认的 MSVC 工具链。项目已在 `.cargo/config.toml` 中为 `x86_64-pc-windows-msvc` 打开静态 CRT，产物不依赖 VC++ 运行库。
 
 ```powershell
 rustup default stable-msvc
@@ -130,18 +129,18 @@ bash scripts/build-macos.sh
 cargo run --release
 ```
 
-### 本仓库当前 Windows 产物的构建方式
+### 本地产物范围
 
-本次交付的 `dist/ssdp-device-search-windows-x64.exe` 是在 macOS 上用 `x86_64-pc-windows-gnu`（Homebrew `mingw-w64`）交叉编译的静态链接 exe；CI 中的 `windows-latest` 任务则用 MSVC 构建同名产物。两者功能一致；点击“搜索”的实际网络行为仍取决于目标 Windows 机器的防火墙和局域网环境。需要 MSVC 版本时，推送代码后从 CI artifact 下载即可。
+本地（macOS）只生成并交付 macOS 产物；Windows x64 由 GitHub Actions 自动构建，不需要也不建议在本地安装 MinGW 等交叉编译器。
 
 ## CI 构建（GitHub Actions）
 
-工作流文件：`.github/workflows/build.yml`，触发条件为 push 到 `main`、Pull Request、或手动 `workflow_dispatch`。
+工作流文件：`.github/workflows/build.yml`，触发条件为 push 到 `main`、Pull Request、或手动 `workflow_dispatch`。每次推送后自动并行构建两个平台：
 
-- `windows-x64`（`windows-latest`）：`cargo test --locked` → `cargo build --release --locked` → 输出 artifact **`ssdp-device-search-windows-x64`**（含单个 exe）。
+- `windows-x64`（`windows-latest`）：`cargo test --locked` → `cargo build --release --locked` → 输出 artifact **`ssdp-device-search-windows-x64`**（含单个 `ssdp-device-search-windows-x64.exe`，MSVC 构建，无控制台窗口）。
 - `macos-universal`（`macos-14`）：`bash scripts/build-macos.sh` → 输出 artifact **`ssdp-device-search-macos-universal`**（含 Universal zip 和 dmg）。
 
-在 GitHub 仓库的 **Actions** 页面进入对应运行记录，在页面底部 **Artifacts** 区域即可下载两个平台的产物。
+在 GitHub 仓库的 **Actions** 页面进入对应运行记录，在页面底部 **Artifacts** 区域即可下载两个平台的产物（仓库公开后未登录也可查看运行记录并下载 artifact）。
 
 ## 实现说明
 
