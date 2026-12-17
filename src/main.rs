@@ -482,10 +482,13 @@ fn empty_state(ui: &mut egui::Ui, scanning: bool, ever_searched: bool, has_error
                     .color(TEXT),
             );
             ui.add_space(6.0);
-            ui.label(
-                RichText::new("请检查网线或 Wi-Fi 是否已连接，然后点击“重新搜索”。")
-                    .size(13.0)
-                    .color(MUTED),
+            let hint = if cfg!(target_os = "macos") {
+                "请确认网线或 Wi-Fi 已连接；并到“系统设置 → 隐私与安全性 → 本地网络”允许本应用，然后点击“重新搜索”。"
+            } else {
+                "请确认网线或 Wi-Fi 已连接，并允许本程序通过防火墙，然后点击“重新搜索”。"
+            };
+            ui.add(
+                egui::Label::new(RichText::new(hint).size(13.0).color(MUTED)).wrap(),
             );
         } else if ever_searched {
             ui.label(
