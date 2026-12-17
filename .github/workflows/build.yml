@@ -1,0 +1,48 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test
+        run: cargo test --locked
+      - name: Build release exe
+        run: cargo build --release --locked
+      - name: Stage artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/ssdp-device-search.exe dist/ssdp-device-search-windows-x64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ssdp-device-search-windows-x64
+          path: dist/ssdp-device-search-windows-x64.exe
+          if-no-files-found: error
+
+  macos-universal:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Test and package Universal app
+        run: bash scripts/build-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ssdp-device-search-macos-universal
+          path: |
+            dist/SSDP-Device-Search-macos-universal.zip
+            dist/SSDP-Device-Search-macos-universal.dmg
+          if-no-files-found: error

@@ -1,0 +1,22 @@
+[package]
+name = "ssdp-device-search"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+description = "跨平台 SSDP 局域网设备搜索小工具（Windows / macOS）"
+license = "MIT"
+repository = "https://github.com/Jiaweixu2012/SSDPDeviceSearch"
+publish = false
+
+[dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["glow", "default_fonts", "links", "clipboard"] }
+if-addrs = "0.16"
+socket2 = "0.6"
+url = "2.5"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

@@ -1,0 +1,12 @@
+/target/
+/dist/
+/build/
+.DS_Store
+*.swp
+.idea/
+.vscode/
+.env
+.env.*
+*.key
+*.pem
+*.log
