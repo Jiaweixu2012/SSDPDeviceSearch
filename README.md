@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | macOS Universal | 本机 `dist/SSDP-Device-Search-macos-universal.dmg` / `.zip` / `dist/SSDP 设备搜索.app` | 本地构建的 Universal（arm64 + x86_64）产物；dmg 打开后把 app 拖入“应用程序”或任意目录 |
 | Windows x64 | GitHub Actions Artifact `ssdp-device-search-windows-x64` | 由 CI 的 `windows-latest` 自动构建的单个 exe，下载后放到任意目录双击即可 |
-| macOS Universal（CI） | GitHub Actions Artifact `ssdp-device-search-macos-universal` | CI 在 `macos-14` 上重新打包的 zip 与 dmg |
+| macOS Universal（CI） | GitHub Actions Artifact `ssdp-device-search-macos-universal` | CI 在 `macos-latest` 上重新打包的 zip 与 dmg |
 
 > `dist/` 不纳入 git（见 `.gitignore`），避免把二进制提交进公开仓库。本机（macOS）只构建 macOS 版本，**不需要在本地安装 Windows 编译器**；Windows exe 和 macOS CI 产物都由 **GitHub Actions → build → 对应运行记录 → Artifacts** 自动产出。
 
@@ -138,7 +138,7 @@ cargo run --release
 工作流文件：`.github/workflows/build.yml`，触发条件为 push 到 `main`、Pull Request、或手动 `workflow_dispatch`。每次推送后自动并行构建两个平台：
 
 - `windows-x64`（`windows-latest`）：`cargo test --locked` → `cargo build --release --locked` → 输出 artifact **`ssdp-device-search-windows-x64`**（含单个 `ssdp-device-search-windows-x64.exe`，MSVC 构建，无控制台窗口）。
-- `macos-universal`（`macos-14`）：`bash scripts/build-macos.sh` → 输出 artifact **`ssdp-device-search-macos-universal`**（含 Universal zip 和 dmg）。
+- `macos-universal`（`macos-latest`）：`bash scripts/build-macos.sh` → 输出 artifact **`ssdp-device-search-macos-universal`**（含 Universal zip 和 dmg）。
 
 在 GitHub 仓库的 **Actions** 页面进入对应运行记录，在页面底部 **Artifacts** 区域即可下载两个平台的产物（仓库公开后未登录也可查看运行记录并下载 artifact）。
 
